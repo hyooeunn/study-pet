@@ -11,6 +11,12 @@
 </head>
 <body>
   <div id="pet" class="flex h-full w-full flex-col items-center justify-end gap-1.5 pb-2.5">
+    <!-- 말풍선: hit-ui라서 투명 창이어도 누를 수 있음 -->
+    <button
+      id="bubble"
+      type="button"
+      class="hit-ui invisible relative z-10 mb-1 max-w-[200px] origin-bottom cursor-pointer rounded-2xl border-2 border-stone-200 bg-white px-3 py-2 text-left text-[13px] leading-snug whitespace-pre-line text-stone-700 shadow-md after:absolute after:-bottom-[9px] after:left-1/2 after:size-3.5 after:-translate-x-1/2 after:rotate-45 after:border-r-2 after:border-b-2 after:border-stone-200 after:bg-white"
+    ><span id="bubble-text"></span></button>
     <div id="stage" class="relative"></div>
     <div
       id="timer"

@@ -7,6 +7,7 @@
   --animate-pet-doze: pet-doze 5s ease-in-out infinite;
   --animate-pet-hop: pet-hop 0.7s ease-out infinite;
   --animate-pet-wiggle: pet-wiggle 0.35s ease-in-out infinite;
+  --animate-bubble-in: bubble-in 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;
   --animate-pet-walk: pet-walk 0.6s ease-in-out infinite;
 
   @keyframes pet-breathe {
@@ -29,6 +30,10 @@
     0%, 100% { transform: translateY(0) scale(1, 1); }
     35% { transform: translateY(-14px) scale(0.97, 1.03); }
     70% { transform: translateY(0) scale(1.05, 0.95); }
+  }
+  @keyframes bubble-in {
+    0% { opacity: 0; transform: translateY(6px) scale(0.6); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
   }
   @keyframes pet-wiggle {
     0%, 100% { transform: rotate(-4deg); }

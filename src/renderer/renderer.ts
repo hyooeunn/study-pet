@@ -6,6 +6,7 @@ import { createCharacter } from './character.js';
 import { setupDrag } from './drag.js';
 import { setupClickThrough } from './clickThrough.js';
 import { setupAutoSleep } from './autoSleep.js';
+import { callName, createSpeech, greetingByHour } from './speech.js';
 
 const api = window.petAPI;
 const $ = (id: string) => document.getElementById(id)!;
@@ -36,6 +37,37 @@ setupClickThrough({
 api.onWalk((info) => character.setActivity(info ? 'walk' : null, info?.dir));
 setupAutoSleep();
 
+// ---------- 말풍선: 그날 처음 컴퓨터를 쓸 때 인사 ----------
+const speech = createSpeech($('bubble'), $('bubble-text'));
+const GREET_KEY = 'lastGreetDate';
+const todayKey = () => new Date().toLocaleDateString('sv'); // 2026-11-15 형식
+
+function lastGreet() {
+  try {
+    return localStorage.getItem(GREET_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function greet({ remember = true } = {}) {
+  const name = store.getState().profile?.nickname;
+  const hello = greetingByHour(new Date().getHours());
+  // TODO(#1): 오늘 계획 창이 생기면 click으로 열기
+  speech.say(`${name ? `${callName(name)}, ` : ''}${hello}
+오늘 할 일을 등록해 줘!`);
+  if (!remember) return;
+  try {
+    localStorage.setItem(GREET_KEY, todayKey());
+  } catch {}
+}
+
+// 날짜가 바뀐 뒤 키보드·마우스 입력이 처음 생기는 순간 = "오늘 처음 본" 순간
+// (아침에 켤 때, 절전에서 깰 때, 켜 둔 채 자정이 지난 뒤 처음 만질 때 모두 포함)
+api.onSystemIdle((idleSeconds) => {
+  if (idleSeconds < 5 && lastGreet() !== todayKey()) greet();
+});
+
 function buildMenu(status: StatusId): MenuItemSpec[] {
   return [
     {
@@ -50,12 +82,16 @@ function buildMenu(status: StatusId): MenuItemSpec[] {
     {
       kind: 'submenu',
       label: '상태 테스트',
-      submenu: Object.entries(STATES).map(([id, def]) => ({
-        kind: 'item' as const,
-        id,
-        label: def.label,
-        checked: id === status,
-      })),
+      submenu: [
+        ...Object.entries(STATES).map(([id, def]) => ({
+          kind: 'item' as const,
+          id,
+          label: def.label,
+          checked: id === status,
+        })),
+        { kind: 'separator' },
+        { kind: 'item', id: 'preview:greet', label: '말풍선 미리보기' },
+      ],
     },
   ];
 }
@@ -83,7 +119,10 @@ character.el.addEventListener('contextmenu', (e) => {
   api.showMenu(buildMenu(store.getState().status));
 });
 
-api.onMenuAction((id) => store.setStatus(id));
+api.onMenuAction((id) => {
+  if (id === 'preview:greet') return greet({ remember: false });
+  store.setStatus(id);
+});
 
 character.setStatus(store.getState().status);
 renderTimer();

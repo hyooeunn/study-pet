@@ -6,7 +6,7 @@ import * as platform from './platform.js';
 import { registerIpc, stopDrag } from './ipc.js';
 import { loadProfile } from './profile.js';
 
-const PET_SIZE = { width: 220, height: 240 };
+const PET_SIZE = { width: 220, height: 300 }; // 위쪽 60px는 말풍선 자리 (투명, 클릭 통과)
 const SETUP_SIZE = { width: 680, height: 600 }; // 높이는 화면이 내용에 맞춰 다시 정함
 const SCREEN_MARGIN = 12;
 const isDev = process.argv.includes('--dev');
